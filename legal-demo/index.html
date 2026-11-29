@@ -484,7 +484,6 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
             <button type="button" class="pill-opt active" onclick="loadAuditTemplate('lembur_ilegal', this)">❌ Lembur 6 Jam Tanpa Upah</button>
             <button type="button" class="pill-opt" onclick="loadAuditTemplate('pkwt_ilegal', this)">❌ PKWT Tanpa Kompensasi</button>
             <button type="button" class="pill-opt" onclick="loadAuditTemplate('lembur_legal', this)">✅ Lembur 3 Jam Sesuai UU</button>
-            <button type="button" class="pill-opt" onclick="loadAuditTemplate('custom', this)">✍️ Tulis Sendiri</button>
           </div>
 
           <div class="field-row">
@@ -613,9 +612,6 @@ function loadAuditTemplate(val, btnEl) {
   } else if (val === 'lembur_legal') {
     nameEl.value = 'Ketentuan Upah Lembur';
     textEl.value = 'Waktu kerja lembur dibatasi maksimal 3 jam per hari (14 jam per minggu) dan pengusaha wajib membayar upah kerja lembur sesuai formula resmi.';
-  } else {
-    nameEl.value = '';
-    textEl.value = '';
   }
 }
 
