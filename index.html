@@ -225,7 +225,7 @@
 <ul class="tags"><li>IBM Granite 3.3</li><li>LangChain</li><li>Automated Reporting</li><li>Replicate API</li><li>Pandas</li><li>Big Data EDA</li><li>ROUGE Metric</li></ul>
 <p class="links">
 <a class="btn s" href="granite-demo/index.html" target="_blank" rel="noopener">⚡ Buka Audit Suite IBM Granite</a>
-<a class="btn s" href="etl-demo/index.html" target="_blank" rel="noopener">Demo Pipeline ETL</a>
+
 <a class="btn s" href="https://github.com/49il" target="_blank" rel="noopener">GitHub: @49il</a>
 </p>
 <details><summary>Lihat alur analitik &amp; otomasi LLM</summary>
@@ -352,8 +352,8 @@
 <article class="card">
 <div class="slider" role="group" aria-roledescription="carousel" aria-label="Tangkapan layar Fashion Data ETL Pipeline">
 <div class="track" tabindex="0">
-<figure class="slide"><button type="button" data-src="images/etl_demo.png" data-alt="Antarmuka Web Demo Fashion ETL Pipeline"><img src="images/etl_demo.png" alt="Antarmuka Web Demo Fashion ETL Pipeline"></button><figcaption>Web Demo ETL</figcaption></figure>
-<figure class="slide"><button type="button" data-src="images/etl.png" data-alt="Eksekusi Pytest dan Code Coverage 99%"><img src="images/etl.png" alt="Eksekusi Pytest dan Code Coverage 99%"></button><figcaption>Pytest Coverage 99%</figcaption></figure>
+<figure class="slide"><button type="button" data-src="images/etl_pytest_hasil.svg" data-alt="Keluaran pytest dengan coverage: 6 tes lulus, total coverage 87%"><img src="images/etl_pytest_hasil.svg" alt="Keluaran pytest dengan coverage: 6 tes lulus, total coverage 87%"></button><figcaption>Pytest dan coverage 87%</figcaption></figure>
+<figure class="slide"><button type="button" data-src="images/etl_csv_hasil.svg" data-alt="Pratinjau products.csv hasil pipeline: 867 baris, tanpa duplikat dan tanpa nilai kosong"><img src="images/etl_csv_hasil.svg" alt="Pratinjau products.csv hasil pipeline: 867 baris, tanpa duplikat dan tanpa nilai kosong"></button><figcaption>Hasil products.csv</figcaption></figure>
 </div>
 <button type="button" class="nav prev" aria-label="Gambar sebelumnya"><svg class="i" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
 <button type="button" class="nav next" aria-label="Gambar berikutnya"><svg class="i" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
@@ -363,18 +363,20 @@
 <span class="lbl">Dicoding Mahir · Software Engineering</span>
 <h3>Automated Fashion Data ETL Pipeline &amp; Unit Testing</h3>
 <p><strong>Masalah:</strong> ekstraksi data dari sumber web/API eksternal sering kali tidak stabil, rentan perubahan skema, dan mudah gagal tanpa validasi otomatis.</p>
-<p><strong>Solusi:</strong> pipeline ETL (Extract, Transform, Load) modular dengan Python murni (<code>utils/extract.py</code>, <code>transform.py</code>, <code>load.py</code>), dilengkapi uji otomatis menggunakan <strong>Pytest</strong>, simulasi <strong>Mocking API</strong>, dan pengukuran Test Coverage.</p>
-<p><strong>Hasil:</strong> pipeline data berjalan otomatis dan tervalidasi dengan suite unit test komprehensif, memastikan kebersihan data dan keandalan skema sebelum data dimuat ke penyimpanan akhir.</p>
-<ul class="tags"><li>Python</li><li>ETL Pipeline</li><li>Pytest</li><li>Mocking API</li><li>Code Coverage</li><li>Modular Design</li></ul>
+<p><strong>Solusi:</strong> pipeline ETL (Extract, Transform, Load) modular dengan Python. <code>utils/extract.py</code> mengambil data produk dari 50 halaman situs fashion-studio.dicoding.dev dengan Requests dan BeautifulSoup, <code>transform.py</code> membersihkannya dengan Pandas, dan <code>load.py</code> menyimpannya ke CSV. <code>main.py</code> menjalankan ketiganya berurutan. Setiap tahap diuji dengan <strong>Pytest</strong> dan <strong>mocking</strong>, lalu diukur dengan Test Coverage.</p>
+<p><strong>Hasil:</strong> pipeline menghasilkan <code>products.csv</code> berisi <strong>867 produk</strong> yang bersih, tanpa duplikat dan tanpa nilai kosong. Harga sudah dikonversi dari dolar ke rupiah, rating menjadi angka, dan teks warna, ukuran, serta gender dirapikan. Suite uji berisi <strong>6 tes yang semuanya lulus</strong> dengan <strong>coverage 87%</strong> (extract 88%, transform 82%, load 100%).</p>
+<ul class="tags"><li>Python</li><li>ETL Pipeline</li><li>Pandas</li><li>BeautifulSoup</li><li>Pytest</li><li>Mocking API</li><li>Code Coverage</li><li>Modular Design</li></ul>
 <p class="links">
-<a class="btn s" href="etl-demo/index.html" target="_blank" rel="noopener">⚡ Coba Demo Pipeline ETL</a>
+
 <a class="btn s" href="https://github.com/49il" target="_blank" rel="noopener">GitHub: @49il</a>
 </p>
 <details><summary>Lihat struktur pipeline</summary>
-<ol class="flow"><li>Extract (Mock API)</li><li>Transform &amp; Clean</li><li>Pytest Suite</li><li>Load ke CSV/DB</li></ol>
+<ol class="flow"><li>Extract (50 halaman)</li><li>Transform &amp; Clean</li><li>Load ke CSV</li><li>Pytest &amp; Coverage</li></ol>
 <ul class="feat">
-<li><strong>Modular Design:</strong> Pemisahan peran modular antara logika ekstraksi, transformasi nilai, dan pemuatan ke storage.</li>
-<li><strong>Test Driven Reliability:</strong> Memverifikasi ketahanan pipeline dengan simulasi respon API yang gagal atau anomali data melalui mock testing.</li>
+<li><strong>Modular Design:</strong> Tiga modul terpisah di <code>utils/</code> untuk ekstraksi, transformasi, dan pemuatan, dengan <code>main.py</code> sebagai pengatur alurnya.</li>
+<li><strong>Transformasi Data:</strong> menghapus duplikat dan produk bernama Unknown Product, mengonversi harga dolar ke rupiah (kurs tetap 16.000), mengubah teks rating menjadi angka dan membuang baris dengan rating tidak valid, serta merapikan kolom Colors, Size, dan Gender.</li>
+<li><strong>Pengujian dengan Mocking:</strong> tes ekstraksi memalsukan <code>requests.get</code> dengan respons HTML buatan untuk skenario sukses (200) dan gagal (404), sehingga tidak bergantung pada situs asli. Tes transformasi memakai data kotor buatan, dan tes load memastikan kegagalan penyimpanan tidak membuat program berhenti.</li>
+<li><strong>Catatan pengembangan:</strong> coverage masih 87% karena beberapa penanganan error pada ekstraksi dan transformasi belum diuji, dan kurs 16.000 belum diambil dari sumber kurs.</li>
 </ul>
 </details>
 </div>

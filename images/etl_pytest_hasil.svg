@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-label="Keluaran terminal pytest dengan coverage: 6 tes lulus, total coverage 87 persen">
+<rect width="820" height="440" fill="#0B0F17"/>
+<rect width="820" height="40" fill="#1F2937"/>
+<circle cx="24" cy="20" r="6" fill="#EF4444"/><circle cx="44" cy="20" r="6" fill="#F59E0B"/><circle cx="64" cy="20" r="6" fill="#10B981"/>
+<text x="410" y="25" text-anchor="middle" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="13" fill="#9CA3AF">pytest --cov=utils</text>
+<g font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="14" xml:space="preserve" style="white-space:pre">
+<text x="24" y="74" fill="#38BDF8">$ python -m pytest --cov=utils --cov-report=term-missing tests/ -q</text>
+<text x="24" y="100" fill="#10B981">......                                                          [100%]</text>
+<text x="24" y="136" fill="#6B7280">===================== tests coverage =====================</text>
+<text x="24" y="170" fill="#F9FAFB" font-weight="700">Name                 Stmts   Miss  Cover   Missing</text>
+<text x="24" y="190" fill="#6B7280">--------------------------------------------------</text>
+<text x="24" y="212" fill="#38BDF8">utils/__init__.py        0      0   100%</text>
+<text x="24" y="234" fill="#38BDF8">utils/extract.py        42      5    88%   32, 62-63, 66-67</text>
+<text x="24" y="256" fill="#38BDF8">utils/load.py           10      0   100%</text>
+<text x="24" y="278" fill="#38BDF8">utils/transform.py      34      6    82%   31-33, 41, 46-47</text>
+<text x="24" y="298" fill="#6B7280">--------------------------------------------------</text>
+<text x="24" y="320" fill="#10B981" font-weight="700">TOTAL                   86     11    87%</text>
+<text x="24" y="358" fill="#10B981" font-weight="700">6 passed in 101.68s (0:01:41)</text>
+<text x="24" y="412" fill="#6B7280" font-size="12">Keluaran asli dari menjalankan kode proyek ini (Python 3.12, Linux).</text>
+</g>
+</svg>

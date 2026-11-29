@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-label="Pratinjau products.csv hasil pipeline ETL: 867 baris, tanpa duplikat dan tanpa nilai kosong">
+<rect width="820" height="440" fill="#0B0F17"/>
+<rect width="820" height="40" fill="#1F2937"/>
+<circle cx="24" cy="20" r="6" fill="#EF4444"/><circle cx="44" cy="20" r="6" fill="#F59E0B"/><circle cx="64" cy="20" r="6" fill="#10B981"/>
+<text x="410" y="25" text-anchor="middle" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="13" fill="#9CA3AF">products.csv</text>
+<g font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="14" xml:space="preserve" style="white-space:pre">
+<text x="24" y="76" fill="#38BDF8" font-weight="700">Title        Price      Rating  Colors  Size  Gender   timestamp</text>
+<text x="24" y="96" fill="#6B7280">----------------------------------------------------------------------</text>
+<text x="24" y="122" fill="#F9FAFB">T-shirt 2    1634400.0  3.9     3       M     Women    2025-11-29 01:08:03</text>
+<text x="24" y="148" fill="#F9FAFB">Hoodie 3     7950080.0  4.8     3       L     Unisex   2025-11-29 01:08:03</text>
+<text x="24" y="174" fill="#F9FAFB">Pants 4      7476960.0  3.3     3       XL    Men      2025-11-29 01:08:03</text>
+<text x="24" y="200" fill="#F9FAFB">Outerwear 5  5145440.0  3.5     3       XXL   Women    2025-11-29 01:08:03</text>
+<text x="24" y="226" fill="#6B7280">...</text>
+<text x="24" y="282" fill="#10B981" font-weight="700">867 baris  |  0 duplikat  |  0 nilai kosong</text>
+<text x="24" y="312" fill="#9CA3AF">Price  : float (USD x 16.000, dalam Rupiah)</text>
+<text x="24" y="336" fill="#9CA3AF">Rating : float (skala 1 - 5)</text>
+<text x="24" y="360" fill="#9CA3AF">Colors : integer (jumlah warna)</text>
+<text x="24" y="412" fill="#6B7280" font-size="12">Pratinjau dari file products.csv hasil main.py (kolom dirapikan agar sejajar).</text>
+</g>
+</svg>
