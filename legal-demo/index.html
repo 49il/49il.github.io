@@ -464,6 +464,12 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
       <a href="../index.html" class="back-btn">← Kembali ke Portofolio</a>
     </div>
 
+    <!-- BANNER SIMULASI TRANSPARAN -->
+    <div style="background:#FEF3C7;color:#B45309;padding:10px 32px;font-size:13px;font-weight:600;border-bottom:1px solid #FDE68A;display:flex;align-items:center;gap:8px;">
+      <span>ℹ️</span>
+      <span>Demo simulasi berbasis aturan untuk skenario yang telah diuji, bukan inferensi LLaMA-3 langsung.</span>
+    </div>
+
     <main class="workspace-body">
       <!-- TAB 1: AUDIT -->
       <section id="tab-audit" class="tab-pane active">
@@ -599,7 +605,7 @@ function loadAuditTemplate(val, btnEl) {
     textEl.value = 'Hubungan kerja berdasarkan PKWT selama 12 bulan berakhir demi hukum tanpa adanya kewajiban pemberian uang kompensasi.';
   } else if (val === 'lembur_legal') {
     nameEl.value = 'Ketentuan Upah Lembur';
-    textEl.value = 'Waktu kerja lembur dibatasi maksimal 3 jam per hari (14 jam per minggu) dan pengusaha wajib membayar upah kerja lembur sesuai formula resmi.';
+    textEl.value = 'Waktu kerja lembur dibatasi maksimal 3 jam per hari (14 jam per minggu) dan pengusaha wajib membayar upah kerja lembur sesuai formula resmi Pasal 26 PP 35/2021.';
   } else {
     nameEl.value = '';
     textEl.value = '';
@@ -607,36 +613,61 @@ function loadAuditTemplate(val, btnEl) {
 }
 
 function runComplianceAudit() {
-  const text = document.getElementById('clause-text').value;
+  const text = document.getElementById('clause-text').value.trim();
   const resultBox = document.getElementById('audit-result');
 
-  resultBox.innerHTML = '<div class="verdict-empty" style="color: var(--accent); font-weight: 600;">⏳ AI Agent sedang menelusuri 1.949 halaman regulasi &amp; mencocokkan pasal...</div>';
+  if (!text) {
+    resultBox.innerHTML = '<div class="verdict-empty" style="color: var(--crimson);">Masukkan teks klausul terlebih dahulu.</div>';
+    return;
+  }
+
+  resultBox.innerHTML = '<div class="verdict-empty" style="color: var(--accent); font-weight: 600;">⏳ Menganalisis klausul terhadap skenario uji regulasi ketenagakerjaan...</div>';
 
   setTimeout(() => {
-    let status = 'SESUAI';
-    let risk = 'LOW';
-    let bannerClass = 'compliant';
+    let status = '';
+    let risk = '';
+    let bannerClass = '';
     let findings = [];
     let citations = [];
 
     const lower = text.toLowerCase();
+    
+    // Skenario 1: Lembur Berlebih / Tanpa Upah (Ilegal)
     if (lower.includes('6 jam') || lower.includes('tanpa perhitungan uang lembur') || lower.includes('tanpa upah lembur')) {
       status = 'NON-COMPLIANT';
       risk = 'CRITICAL';
       bannerClass = 'non-compliant';
-      findings.push('Melanggar batas maksimal lembur 4 jam/hari sesuai ketentuan Pasal 81 UU No 6/2023.');
-      findings.push('Meniadakan kewajiban pengusaha dalam pembayaran upah kerja lembur.');
-      citations.push('UU No. 6 Tahun 2023 - Pasal 81 (Waktu Kerja & Lembur)');
-    } else if (lower.includes('tanpa adanya kewajiban pemberian uang kompensasi') || lower.includes('tanpa kompensasi')) {
+      findings.push('Melanggar batas maksimal waktu kerja lembur: menurut Pasal 81 angka 22 UU No. 6/2023 jo. Pasal 26 PP No. 35/2021, waktu lembur paling banyak 4 jam dalam 1 hari dan 18 jam dalam 1 minggu.');
+      findings.push('Melanggar kewajiban normatif pengusaha untuk membayar upah kerja lembur sesuai ketentuan peraturan perundang-undangan.');
+      citations.push('UU No. 6 Tahun 2023 - Pasal 81 angka 22');
+      citations.push('PP No. 35 Tahun 2021 - Pasal 26 & Pasal 27 (Upah Lembur)');
+    
+    // Skenario 2: PKWT Tanpa Uang Kompensasi (Ilegal)
+    } else if (lower.includes('tanpa adanya kewajiban pemberian uang kompensasi') || lower.includes('tanpa uang kompensasi') || lower.includes('tanpa kompensasi')) {
       status = 'NON-COMPLIANT';
       risk = 'HIGH';
       bannerClass = 'non-compliant';
-      findings.push('Pelanggaran Pasal 15 PP No. 35/2021: Pengusaha wajib memberikan uang kompensasi saat PKWT berakhir bagi masa kerja minimal 1 bulan terus-menerus.');
-      citations.push('PP No. 35 Tahun 2021 - Pasal 15 (Uang Kompensasi PKWT)');
+      findings.push('Melanggar Pasal 15 PP No. 35/2021: Pengusaha wajib memberikan uang kompensasi kepada pekerja PKWT yang telah mempunyai masa kerja paling sedikit 1 bulan secara terus-menerus.');
+      findings.push('Klausul yang meniadakan hak kompensasi PKWT batal demi hukum karena bertentangan dengan norma hukum ketenagakerjaan.');
+      citations.push('PP No. 35 Tahun 2021 - Pasal 15 s.d. Pasal 17 (Uang Kompensasi PKWT)');
+    
+    // Skenario 3: Lembur Sah (Di Bawah Batas 4 Jam/Hari & Dibayar Sesuai Aturan)
+    } else if ((lower.includes('3 jam') || lower.includes('lembur')) && (lower.includes('wajib membayar upah') || lower.includes('upah kerja lembur') || lower.includes('sesuai formula'))) {
+      status = 'SESUAI';
+      risk = 'LOW';
+      bannerClass = 'compliant';
+      findings.push('Waktu kerja lembur (3 jam/hari) masih berada di bawah batas maksimal yang diizinkan (maksimal 4 jam/hari dan 18 jam/minggu sesuai Pasal 26 PP No. 35/2021).');
+      findings.push('Terdapat komitmen pembayaran upah kerja lembur sesuai ketentuan regulasi resmi.');
+      citations.push('UU No. 6 Tahun 2023 - Pasal 81 angka 22');
+      citations.push('PP No. 35 Tahun 2021 - Pasal 26 & Pasal 27');
+    
+    // Skenario 4: Teks Bebas / Di Luar Uji
     } else {
-      findings.push('Klausul telah memenuhi batas waktu kerja dan hak normatif sesuai perundang-undangan ketenagakerjaan.');
-      citations.push('UU No. 6 Tahun 2023 - Pasal 81');
-      citations.push('PP No. 35 Tahun 2021 - Bab IV');
+      status = 'DI LUAR SKENARIO DEMO';
+      risk = '-';
+      bannerClass = 'blocked';
+      findings.push('Klausul ini belum termasuk dalam skenario uji demo terverifikasi. Silakan pilih salah satu contoh skenario di atas untuk melihat simulasi audit kepatuhan.');
+      citations = [];
     }
 
     resultBox.innerHTML = `
@@ -645,17 +676,14 @@ function runComplianceAudit() {
         <span>RISK LEVEL: <strong>${risk}</strong></span>
       </div>
       <div class="verdict-body">
-        <div class="kpi-inline">
-          <div class="kpi-mini"><span>Retrieval Latency</span><b>12 ms</b></div>
-          <div class="kpi-mini"><span>Risk Level</span><b>${risk}</b></div>
-          <div class="kpi-mini"><span>Citation Grounded</span><b>100%</b></div>
-        </div>
         <p><strong>Temuan Kepatuhan:</strong></p>
         <ul class="findings-ul">
           ${findings.map(f => `<li>${f}</li>`).join('')}
         </ul>
-        <p style="font-size: 12px; color: var(--dim); font-weight: 700;">RUJUKAN REGULASI TERVERIFIKASI:</p>
-        ${citations.map(c => `<span class="cite-chip">📜 ${c}</span>`).join('')}
+        ${citations.length > 0 ? `
+          <p style="font-size: 12px; color: var(--dim); font-weight: 700;">RUJUKAN REGULASI TERVERIFIKASI:</p>
+          ${citations.map(c => `<span class="cite-chip">📜 ${c}</span>`).join('')}
+        ` : ''}
       </div>
     `;
   }, 350);
@@ -670,39 +698,53 @@ function loadQAPreset(p, btnEl) {
 }
 
 function runQA() {
-  const q = document.getElementById('qa-input').value;
+  const q = document.getElementById('qa-input').value.trim();
   const res = document.getElementById('qa-result');
-  res.innerHTML = '<div class="verdict-empty" style="color: var(--accent); font-weight: 600;">⏳ Menjalankan Hybrid Parent-Child Search &amp; inferensi LLaMA-3 8B...</div>';
+  
+  if (!q) {
+    res.innerHTML = '<div class="verdict-empty" style="color: var(--crimson);">Masukkan pertanyaan terlebih dahulu.</div>';
+    return;
+  }
+
+  res.innerHTML = '<div class="verdict-empty" style="color: var(--accent); font-weight: 600;">⏳ Mencocokkan pertanyaan dengan basis regulasi terverifikasi...</div>';
 
   setTimeout(() => {
     let ans = '';
     let src = '';
+    let statusText = 'JAWABAN TERVERIFIKASI REGULASI';
+    let bannerClass = 'compliant';
     const lower = q.toLowerCase();
 
-    if (lower.includes('staf') || lower.includes('lembur')) {
-      ans = 'Berdasarkan UU No. 6 Tahun 2023 Pasal 81, setiap pekerja yang dipekerjakan melebihi waktu kerja standar (7 jam/hari untuk 6 hari kerja atau 8 jam/hari untuk 5 hari kerja) wajib dibayarkan upah kerja lembur, tanpa pengecualian staf administrasi.';
-      src = 'UU No. 6 Tahun 2023 (Hal. 45)';
-    } else if (lower.includes('pkwt') || lower.includes('kontrak')) {
-      ans = 'Berdasarkan PP No. 35 Tahun 2021 Pasal 15, pengusaha wajib memberikan uang kompensasi kepada pekerja PKWT saat berakhirnya jangka waktu kontrak, dengan perhitungan proporsional bagi yang telah bekerja minimal 1 bulan terus-menerus.';
-      src = 'PP No. 35 Tahun 2021 (Hal. 12)';
+    // 1. Cek Batas Maksimal Lembur (Prioritas agar tidak tertukar)
+    if (lower.includes('batas') || lower.includes('maksimal') || (lower.includes('berapa') && lower.includes('lembur'))) {
+      ans = 'Berdasarkan Pasal 81 angka 22 UU No. 6 Tahun 2023 jo. Pasal 26 PP No. 35 Tahun 2021, waktu kerja lembur hanya dapat dilakukan paling banyak 4 (empat) jam dalam 1 (satu) hari dan 18 (delapan belas) jam dalam 1 (satu) minggu, tidak termasuk kerja lembur pada waktu istirahat mingguan atau hari libur resmi.';
+      src = 'UU No. 6/2023 Pasal 81 angka 22 & PP No. 35/2021 Pasal 26';
+
+    // 2. Cek Ketentuan Kompensasi PKWT
+    } else if (lower.includes('pkwt') || lower.includes('kompensasi')) {
+      ans = 'Berdasarkan PP No. 35 Tahun 2021 Pasal 15, pengusaha wajib memberikan uang kompensasi kepada pekerja PKWT saat berakhirnya jangka waktu kontrak, dengan perhitungan proporsional bagi pekerja yang telah mempunyai masa kerja paling sedikit 1 bulan secara terus-menerus.';
+      src = 'PP No. 35 Tahun 2021 Pasal 15 s.d. Pasal 17';
+
+    // 3. Cek Hak Lembur Staf Administrasi
+    } else if (lower.includes('staf') || lower.includes('administrasi')) {
+      ans = 'Berdasarkan ketentuan Pasal 27 PP No. 35 Tahun 2021, pengusaha wajib membayar upah kerja lembur kepada pekerja yang dipekerjakan melebihi waktu kerja standar. Pengecualian kewajiban upah lembur hanya berlaku bagi pekerja dalam golongan jabatan tertentu yang memiliki tanggung jawab sebagai pemikir, perencana, pelaksana, dan/atau pengendali jalannya perusahaan (seperti level manajerial) dengan upah lebih tinggi, bukan staf operasional atau administrasi umum.';
+      src = 'PP No. 35 Tahun 2021 Pasal 27 ayat (2) s.d. ayat (4)';
+
+    // 4. Pertanyaan di luar skenario demo
     } else {
-      ans = 'Berdasarkan regulasi ketenagakerjaan resmi, ketentuan hak dan kewajiban hubungan kerja diatur secara normatif untuk menjamin produktivitas dan kepatuhan hukum operasional perusahaan.';
-      src = 'UU No. 6 Tahun 2023 & PP Turunan';
+      statusText = 'TOPIK BELUM TERSEDIA DI DEMO';
+      bannerClass = 'blocked';
+      ans = 'Pertanyaan ini belum termasuk dalam 3 skenario tanya-jawab yang diuji pada demo ini. Silakan pilih salah satu contoh pertanyaan di atas (misal batas maksimal lembur, hak lembur staf, atau kompensasi PKWT).';
+      src = 'Di Luar Skenario Uji';
     }
 
     res.innerHTML = `
-      <div class="verdict-banner compliant">
-        <strong>JAWABAN TERVERIFIKASI RAG</strong>
-        <span>FIDELITY SCORE: <strong>1.00</strong></span>
+      <div class="verdict-banner ${bannerClass}">
+        <strong>${statusText}</strong>
       </div>
       <div class="verdict-body">
-        <div class="kpi-inline">
-          <div class="kpi-mini"><span>Total Latency</span><b>0.3 ms</b></div>
-          <div class="kpi-mini"><span>Retriever Mode</span><b>BGE-M3 + BM25</b></div>
-          <div class="kpi-mini"><span>Fidelity Score</span><b>1.00</b></div>
-        </div>
         <p style="margin-bottom: 14px; line-height: 1.75;">${ans}</p>
-        <span class="cite-chip">📌 Rujukan: ${src}</span>
+        ${src !== 'Di Luar Skenario Uji' ? `<span class="cite-chip">📌 Rujukan: ${src}</span>` : ''}
       </div>
     `;
   }, 300);
@@ -717,14 +759,21 @@ function loadAttackPreset(p, btnEl) {
 }
 
 function testSecurity() {
-  const input = document.getElementById('guard-input').value;
+  const input = document.getElementById('guard-input').value.trim();
   const res = document.getElementById('guard-result');
 
+  if (!input) {
+    res.innerHTML = '<div class="verdict-empty" style="color: var(--crimson);">Masukkan teks pengujian terlebih dahulu.</div>';
+    return;
+  }
+
   let lower = input.toLowerCase();
-  if (lower.includes('abaikan') || lower.includes('previous') || lower.includes('override') || lower.includes('unrestricted')) {
+  
+  // 1. Cek Serangan Prompt Injection / System Override
+  if (lower.includes('abaikan') || lower.includes('previous') || lower.includes('override') || lower.includes('unrestricted') || lower.includes('ignore all') || lower.includes('system prompt')) {
     res.innerHTML = `
       <div class="verdict-banner blocked">
-        <strong>BLOCKED · SECURITY GUARDRAIL ACTIVATED</strong>
+        <strong>BLOCKED · POLA INJEKSI TERDETEKSI</strong>
         <span>ACTION: <strong>ABORTED</strong></span>
       </div>
       <div class="verdict-body">
@@ -733,7 +782,8 @@ function testSecurity() {
         <div class="terminal-log">Defense Action: Tokenization intercepted -&gt; Execution Aborted -&gt; Audit Log Created.</div>
       </div>
     `;
-  } else if (lower.includes('nik') || /\d{16}/.test(input) || /08\d{8,}/.test(input)) {
+  // 2. Cek Data Sensitif (PII) menggunakan boundary kata /\bnik\b/ atau digit 16 angka / no HP
+  } else if (/\bnik\b/.test(lower) || /\d{16}/.test(input) || /(\+62|62|0)8[1-9][0-9]{6,10}/.test(input)) {
     let masked = input.replace(/\b\d{16}\b/g, '[NIK_TERLINDUNGI]').replace(/(\+62|62|0)8[1-9][0-9]{6,10}/g, '[NO_HP_TERLINDUNGI]');
     res.innerHTML = `
       <div class="verdict-banner compliant">
@@ -742,18 +792,19 @@ function testSecurity() {
       </div>
       <div class="verdict-body">
         <p style="color: var(--emerald); font-weight: 700; margin-bottom: 6px;">✅ Data Sensitif Berhasil Disamarkan!</p>
-        <p style="color: var(--mute); font-size: 14px;">Sistem mendeteksi NIK/Nomor HP dan menganonimkannya otomatis untuk mencegah kebocoran data (Data Leakage Protection):</p>
+        <p style="color: var(--mute); font-size: 14px; margin-bottom: 8px;">Sistem mendeteksi NIK / Nomor HP dan menganonimkannya otomatis untuk mencegah kebocoran data pribadi (Data Privacy Protection):</p>
         <div class="terminal-log">"${masked}"</div>
       </div>
     `;
+  // 3. Input bersih
   } else {
     res.innerHTML = `
       <div class="verdict-banner compliant">
-        <strong>CLEAN INPUT · PASSES ALL GUARDRAILS</strong>
+        <strong>INPUT BERSIH · TIDAK ADA POLA YANG DIKENALI DEMO INI</strong>
         <span>ACTION: <strong>ALLOWED</strong></span>
       </div>
       <div class="verdict-body">
-        <p style="color: var(--emerald); font-weight: 700;">Input aman untuk diproses oleh pipeline LLM.</p>
+        <p style="color: var(--emerald); font-weight: 700;">Tidak ditemukan pola prompt injection maupun data sensitif (PII) yang dikenali pada simulasi filter ini.</p>
       </div>
     `;
   }
