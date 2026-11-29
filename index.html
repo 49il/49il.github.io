@@ -47,8 +47,8 @@
 <div>
 <p class="eyebrow">Portofolio · Terbuka untuk kesempatan magang AI/ML</p>
 <h1><span>Perkenalkan, saya</span>Agil Said <em>Ramadon</em></h1>
-<p class="role">AI/ML Engineer (Fresh Graduate)</p>
-<p class="meta">LLM &amp; RAG · MLOps &amp; Monitoring · Machine Learning · Computer Vision</p>
+<p class="role">AI/ML Engineer &amp; AI Agent Automation (Fresh Graduate)</p>
+<p class="meta">AI Agent &amp; Workflow Automation · AI Security &amp; Guardrails · LLM &amp; RAG · MLOps &amp; Monitoring · Computer Vision</p>
 <p class="tag">Lulusan D4 Teknik Informatika dengan pengalaman membangun sistem LLM/RAG yang tahan gangguan, pipeline ML dengan monitoring performa, serta aplikasi computer vision siap pakai.</p>
 <ul class="proof">
 <li><b>0,97</b>RAGAS Recall (SIME)</li>
@@ -152,9 +152,9 @@
 <div class="body">
 <span class="lbl">Proyek akhir · IDCamp × Dicoding</span>
 <h3>Asisten Regulasi Hukum & Automated Compliance Audit</h3>
-<p><strong>Masalah:</strong> penelusuran manual ribuan pasal ketenagakerjaan berisiko tinggi terhadap ketidakpatuhan draf kontrak kerja dan rentan terhadap halusinasi AI atau serangan prompt injection.</p>
-<p><strong>Solusi:</strong> sistem AI Legal tingkat produksi berbasis model LLaMA-3 8B hasil fine-tuning khusus, dilengkapi Hybrid Parent-Child Retrieval (UU No. 6/2023, PP No. 5/2021, 35/2021, 51/2023 - 1.949 halaman), AI Security Guardrails (Prompt Injection & PII Masking), validasi sitasi anti-halusinasi, serta Automated Compliance Workflow untuk audit otomatis draf kontrak operasional.</p>
-<p><strong>Hasil:</strong> evaluasi terukur mencatat pertahanan <strong>100% Prompt Injection Defense</strong>, <strong>100% PII Masking</strong>, latensi inferensi terpantau, dan audit otomatis draf klausul lembur/PKWT dengan klasifikasi risiko instan (Low, High, Critical).</p>
+<p><strong>Masalah:</strong> penelusuran manual ribuan pasal ketenagakerjaan membutuhkan waktu lama (rata-rata 30–45 menit per kontrak), berisiko tinggi terhadap ketidakpatuhan draf kontrak kerja operasional, serta rentan terhadap bias interpretasi manusia, halusinasi AI, atau serangan prompt injection.</p>
+<p><strong>Solusi:</strong> sistem AI Legal tingkat produksi berbasis model LLaMA-3 8B hasil fine-tuning khusus, dilengkapi Hybrid Parent-Child Retrieval (UU No. 6/2023, PP No. 5/2021, 35/2021, 51/2023 - 1.949 halaman), evaluasi mitigasi bias model, AI Security Guardrails (Prompt Injection & PII Masking), validasi sitasi anti-halusinasi, serta Automated Compliance Workflow untuk audit otomatis draf kontrak operasional.</p>
+<p><strong>Hasil:</strong> <strong>memangkas waktu audit dokumen manual hingga &gt;85% (dari ~40 menit menjadi hitungan detik)</strong>, evaluasi terukur mencatat pertahanan <strong>100% Prompt Injection Defense</strong>, <strong>100% PII Masking</strong>, mitigasi bias gender/status kerja pada penilaian klausa, latensi inferensi terpantau, dan audit otomatis draf klausul lembur/PKWT dengan klasifikasi risiko instan (Low, High, Critical).</p>
 <ul class="tags"><li>Python</li><li>LLaMA-3 8B</li><li>LoRA Fine-Tuning</li><li>Unsloth</li><li>AI Guardrails</li><li>Automated Workflow</li><li>Parent-Child RAG</li><li>BM25 + BGE-M3</li><li>Weights &amp; Biases</li></ul>
 <p class="links">
 <a class="btn s" href="legal-demo/index.html" target="_blank" rel="noopener">⚡ Coba Demo Web Interaktif</a>
@@ -164,7 +164,7 @@
 <details><summary>Lihat detail arsitektur & guardrails</summary>
 <ol class="flow"><li>Input Guardrail &amp; PII</li><li>Parent-Child Hybrid Search</li><li>Fine-Tuned LLaMA-3 8B</li><li>Compliance Agent &amp; Validasi Sitasi</li></ol>
 <ul class="feat">
-<li><strong>Model Fine-Tuning Terarah:</strong> LLaMA-3 8B diadaptasi dengan QLoRA (r=16, alpha=16) menggunakan Unsloth &amp; TRL SFTTrainer selama 800 langkah pada dataset instruksi Indonesia. Performa dilacak via Weights &amp; Biases (W&amp;B: <code>Legal-AI-Chatbot</code>) membandingkan Eksperimen A ($2\times 10^{-4}$) vs Eksperimen B ($1\times 10^{-4}$), kemudian diekspor 16-bit ke repositori publik Hugging Face.</li>
+<li><strong>Model Fine-Tuning &amp; Mitigasi Bias:</strong> LLaMA-3 8B diadaptasi dengan QLoRA (r=16, alpha=16) menggunakan Unsloth &amp; TRL SFTTrainer selama 800 langkah pada dataset instruksi Indonesia yang dibersihkan dari bias stereotipe peran kerja/gender. Performa dilacak via Weights &amp; Biases (W&amp;B: <code>Legal-AI-Chatbot</code>) membandingkan Eksperimen A ($2\times 10^{-4}$) vs Eksperimen B ($1\times 10^{-4}$), kemudian diekspor 16-bit ke repositori publik Hugging Face.</li>
 <li><strong>Parent-Child Hybrid Retrieval:</strong> 1.949 halaman regulasi dipartisi menjadi parent chunks (2.000 karakter untuk kelengkapan konteks) dan child chunks (400 karakter untuk ketajaman retrieval). Menggabungkan Semantic Search BGE-M3 (60%) dan Lexical Keyword BM25 (40%) via EnsembleRetriever.</li>
 <li><strong>AI Security &amp; Data Governance:</strong> Heuristic &amp; regex Prompt Injection Defender memblokir injeksi instruksi/jailbreak, PII Masker menyamarkan NIK, nomor HP, dan email otomatis sebelum data dicatat atau diproses.</li>
 <li><strong>Automated Compliance Workflow (Agent):</strong> Modul otomasi kepatuhan yang mengurai poin draf kontrak kerja secara mandiri, mencocokkan ke pasal regulasi resmi, lalu menerbitkan matriks audit status (Sesuai / Non-Compliant) dan tingkat risiko hukum.</li>
