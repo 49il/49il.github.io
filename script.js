@@ -131,3 +131,82 @@ if (viewer) {
   });
   viewer.addEventListener('click', function () { viewer.close(); });
 }
+
+// -------------------------------------------------------------
+// MODERN UI INTERACTIONS
+// -------------------------------------------------------------
+
+// 1. Toast Notification Utility
+function showToast(text) {
+  var toast = document.getElementById('toast-msg');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast-msg';
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = '✨ ' + text;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function () {
+    toast.classList.remove('show');
+  }, 2500);
+}
+
+// Intercept link email untuk toast feedback
+document.querySelectorAll('a[href^="mailto:"]').forEach(function(el) {
+  el.addEventListener('click', function() {
+    showToast('Membuka aplikasi email ke agilsaidr@gmail.com');
+  });
+});
+
+// 2. Filter Kategori Proyek
+var filterBtns = document.querySelectorAll('.f-btn');
+var projectCards = document.querySelectorAll('.card[data-category]');
+
+filterBtns.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    filterBtns.forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+
+    var filter = btn.getAttribute('data-filter');
+    projectCards.forEach(function (card) {
+      if (filter === 'all' || card.getAttribute('data-category') === filter) {
+        card.classList.remove('is-hidden');
+      } else {
+        card.classList.add('is-hidden');
+      }
+    });
+
+    // Update slider di dalam kartu yang baru tampil
+    document.querySelectorAll('.slider').forEach(function(s) {
+      if (s._update) s._update();
+    });
+  });
+});
+
+// 3. Mouse Spotlight Glow Effect (Mengikuti kursor pada kartu)
+if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll('.card, .award, .cert').forEach(function (card) {
+    card.addEventListener('mousemove', function (e) {
+      var rect = card.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      var y = e.clientY - rect.top;
+      card.style.setProperty('--mouse-x', x + 'px');
+      card.style.setProperty('--mouse-y', y + 'px');
+    });
+  });
+}
+
+// 4. Scroll Reveal Animations (Native IntersectionObserver)
+var revealObserver = new IntersectionObserver(function (entries) {
+  entries.forEach(function (entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('active');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('section, .hero, .card, .award, .cert').forEach(function (el) {
+  el.classList.add('reveal');
+  revealObserver.observe(el);
+});
