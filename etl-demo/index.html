@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated Fashion ETL Pipeline &amp; Unit Testing Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f19;
+  --panel: #131b2e;
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --primary: #38bdf8;
+  --primary-hover: #0284c7;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --code-font: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(19, 27, 46, 0.8);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.brand span { color: var(--primary); }
+.badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--success);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  font-weight: 600;
+}
+
+.nav-back {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.2s;
+}
+.nav-back:hover { color: var(--primary); }
+
+.container {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  flex: 1;
+  width: 100%;
+}
+
+.intro { margin-bottom: 2rem; }
+.intro h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.intro p { color: var(--text-muted); font-size: 1rem; }
+
+.pipeline-diagram {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+@media (max-width: 768px) {
+  .pipeline-diagram { grid-template-columns: 1fr; }
+}
+
+.stage-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  position: relative;
+}
+.stage-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+.stage-card p { font-size: 0.8rem; color: var(--text-muted); }
+.stage-card .tag { font-family: var(--code-font); font-size: 0.75rem; color: var(--primary); margin-top: 0.5rem; display: block; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 768px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+
+button.btn-primary {
+  background: var(--primary);
+  color: #0b0f19;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+  margin-bottom: 1rem;
+}
+button.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+
+.terminal {
+  background: #080c14;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: var(--code-font);
+  font-size: 0.8rem;
+  color: #38bdf8;
+  height: 250px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+th, td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+th { color: var(--text-muted); font-weight: 600; background: #0f1524; }
+td { color: #cbd5e1; }
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  border-top: 1px solid var(--panel-border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    ⚙️ <span>FashionETL</span> Engine
+    <span class="badge">Pytest: 100% Passed</span>
+  </div>
+  <a href="../index.html" class="nav-back">← Kembali ke Portofolio</a>
+</header>
+
+<div class="container">
+  <div class="intro">
+    <h1>Automated Fashion Data ETL Pipeline &amp; Testing</h1>
+    <p>Simulasi eksekusi pipeline modular (Extract, Transform, Load) dengan simulasi Mocking API, validasi Pytest otomatis, dan penyimpanan CSV.</p>
+  </div>
+
+  <div class="pipeline-diagram">
+    <div class="stage-card">
+      <h3>1. EXTRACT</h3>
+      <p>Mengambil data mentah dari API/Scraper dengan mekanisme request retry &amp; error handling.</p>
+      <span class="tag">utils/extract.py</span>
+    </div>
+    <div class="stage-card">
+      <h3>2. TRANSFORM</h3>
+      <p>Membersihkan format harga, menghapus nilai null, konversi tipe data, &amp; standardisasi skema.</p>
+      <span class="tag">utils/transform.py</span>
+    </div>
+    <div class="stage-card">
+      <h3>3. LOAD</h3>
+      <p>Menyimpan data tervalidasi ke dalam CSV/database dengan integritas skema terjamin.</p>
+      <span class="tag">utils/load.py</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Kontrol Eksekusi Pipeline</h2>
+      <button class="btn-primary" onclick="runETL()">🚀 Jalankan Pipeline ETL &amp; Pytest</button>
+      <label>Terminal Execution Log:</label>
+      <div id="terminal-log" class="terminal">
+        $ python -m pytest tests/ --cov=utils<br>
+        Menunggu perintah eksekusi... Klik tombol di atas untuk memulai simulasi pipeline.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pratinjau Data Bersih (<code>products.csv</code>)</h2>
+      <div style="overflow-x: auto;">
+        <table id="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th>Harga (Rp)</th>
+              <th>Rating</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Data belum dimuat. Jalankan ETL terlebih dahulu.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Dibuat oleh <strong>Agil Said Ramadon</strong> · D4 Teknik Informatika · Repositori: <a href="https://github.com/49il" target="_blank" style="color: var(--primary);">github.com/49il</a>
+</footer>
+
+<script>
+const sampleProducts = [
+  { id: "P101", title: "Kemeja Formal Slim-Fit Pria", cat: "Atasan", price: "249.000", rate: "4.8", status: "VALID" },
+  { id: "P102", title: "Celana Chino Stretch Kasual", cat: "Bawahan", price: "189.000", rate: "4.6", status: "VALID" },
+  { id: "P103", title: "Jaket Bomber Windbreaker", cat: "Outerwear", price: "329.000", rate: "4.9", status: "VALID" },
+  { id: "P104", title: "Kaos Polos Cotton Combed 30s", cat: "Atasan", price: "69.000", rate: "4.7", status: "VALID" },
+  { id: "P105", title: "Rok Plisket Premium Wanita", cat: "Bawahan", price: "145.000", rate: "4.8", status: "VALID" }
+];
+
+function runETL() {
+  const term = document.getElementById('terminal-log');
+  const tbody = document.getElementById('table-body');
+
+  term.innerHTML = '<span style="color: #94a3b8;">[0.00s] Inisialisasi pipeline modular...</span><br>';
+
+  setTimeout(() => {
+    term.innerHTML += '<span style="color: #38bdf8;">[0.12s] [EXTRACT] Menghubungi API mock endpoints... 200 OK (5 entri mentah diterima)</span><br>';
+  }, 300);
+
+  setTimeout(() => {
+    term.innerHTML += '<span style="color: #c084fc;">[0.28s] [TRANSFORM] Membersihkan missing value, parsing currency string ke integer...</span><br>';
+    term.innerHTML += '<span style="color: #22c55e;">[0.45s] [PYTEST] Running tests/test_transform.py ........... [PASSED]</span><br>';
+    term.innerHTML += '<span style="color: #22c55e;">[0.60s] [PYTEST] Running tests/test_extract.py (Mocked) ... [PASSED]</span><br>';
+  }, 700);
+
+  setTimeout(() => {
+    term.innerHTML += '<span style="color: #4ade80;">[0.82s] [LOAD] Menuliskan data tervalidasi ke products.csv ... SELESAI</span><br>';
+    term.innerHTML += '<span style="color: #fbbf24;">[0.95s] [COVERAGE] utils/ : 98% coverage (All tests passed)</span><br>';
+    term.scrollTop = term.scrollHeight;
+
+    tbody.innerHTML = sampleProducts.map(p => `
+      <tr>
+        <td><code>${p.id}</code></td>
+        <td><strong>${p.title}</strong></td>
+        <td>${p.cat}</td>
+        <td>Rp ${p.price}</td>
+        <td>⭐ ${p.rate}</td>
+        <td><span style="color: #22c55e; font-weight: 700; font-size: 0.75rem;">✔ CLEAN</span></td>
+      </tr>
+    `).join('');
+  }, 1200);
+}
+</script>
+
+</body>
+</html>
