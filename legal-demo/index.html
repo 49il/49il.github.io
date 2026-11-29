@@ -429,10 +429,10 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
           <small>Deteksi pelanggaran klausul &amp; klasifikasi risiko hukum.</small>
         </div>
       </button>
-      <button type="button" class="side-btn" onclick="switchTab('qa', this, 'Tanya Jawab Regulasi (Hybrid RAG)')">
+      <button type="button" class="side-btn" onclick="switchTab('qa', this, 'Pencarian Pasal Live (BM25)')">
         <span class="side-ico">🔍</span>
         <div>
-          <strong>Tanya Regulasi (RAG)</strong>
+          <strong>Pencarian Pasal (BM25)</strong>
           <small>Pencarian pasal UU 6/2023 &amp; PP ketenagakerjaan.</small>
         </div>
       </button>
@@ -467,7 +467,7 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
     <!-- BANNER SIMULASI TRANSPARAN -->
     <div style="background:#FEF3C7;color:#B45309;padding:10px 32px;font-size:13px;font-weight:600;border-bottom:1px solid #FDE68A;display:flex;align-items:center;gap:8px;">
       <span>ℹ️</span>
-      <span>Demo simulasi berbasis aturan untuk skenario yang telah diuji, bukan inferensi LLaMA-3 langsung.</span>
+      <span>Tab Audit: simulasi berbasis aturan. Tab Pencarian dan Guardrail berjalan langsung di browser. Tidak ada LLM yang dijalankan di halaman ini.</span>
     </div>
 
     <main class="workspace-body">
@@ -530,7 +530,7 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
           </div>
 
           <div class="action-bar">
-            <span class="action-hint">Algoritma: Okapi BM25 (k1=1.5, b=0.75) di memori browser</span>
+            <span class="action-hint">Okapi BM25 (k1=1.5, b=0.75) · korpus demo: 8 potongan pasal</span>
             <button type="button" class="btn-run" onclick="runBM25Search()">🔍 Cari Pasal Relevan (Live BM25)</button>
           </div>
         </div>
@@ -544,7 +544,7 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
       <section id="tab-guardrail" class="tab-pane">
         <div class="module-header">
           <h1>AI Security &amp; PII Masking Guardrail</h1>
-          <p>Simulasi filter pertahanan sebelum input mencapai LLM: menahan serangan prompt injection dan menyamarkan data sensitif (NIK &amp; No. HP).</p>
+          <p>Filter kata kunci dan regex yang berjalan langsung di browser: menahan serangan prompt injection dan menyamarkan data sensitif (NIK &amp; No. HP).</p>
         </div>
 
         <div class="sheet">
@@ -657,7 +657,7 @@ function runComplianceAudit() {
       citations.push('PP No. 35 Tahun 2021 - Ketentuan Uang Kompensasi PKWT');
     
     // Skenario 3: Lembur Sah (3 jam per hari di bawah batas maksimal 4 jam & wajib bayar upah)
-    } else if (lower.includes('3 jam') && lower.includes('upah kerja lembur')) {
+    } else if (/\b3 jam\b/.test(lower) && lower.includes('upah kerja lembur') && !lower.includes('tanpa')) {
       status = 'SESUAI';
       risk = 'LOW';
       bannerClass = 'compliant';
@@ -671,7 +671,7 @@ function runComplianceAudit() {
       status = 'DI LUAR SKENARIO DEMO';
       risk = '-';
       bannerClass = 'blocked';
-      findings.push('Klausul ini belum termasuk dalam skenario uji demo terverifikasi. Silakan pilih salah satu contoh skenario di atas untuk melihat simulasi audit kepatuhan.');
+      findings.push('Klausul ini belum termasuk dalam skenario uji demo. Silakan pilih salah satu contoh skenario di atas untuk melihat simulasi audit kepatuhan.');
       citations = [];
     }
 
@@ -707,13 +707,18 @@ function runBM25Search() {
   const query = document.getElementById('qa-input').value.trim();
   const res = document.getElementById('qa-result');
 
+  if (typeof legalCorpus === 'undefined') {
+    res.innerHTML = '<div class="verdict-empty">Korpus belum termuat. Muat ulang halaman.</div>';
+    return;
+  }
+
   if (!query) {
     res.innerHTML = '<div class="verdict-empty" style="color: var(--crimson);">Ketik kueri pencarian terlebih dahulu.</div>';
     return;
   }
 
-  // Tokenisasi kueri
-  const stopWords = ['yang', 'dan', 'di', 'ke', 'dari', 'pada', 'untuk', 'ini', 'itu', 'atau', 'dalam', 'adalah', 'bagi', 'oleh', 'atas'];
+  // Tokenisasi kueri dengan stopword komprehensif
+  const stopWords = ['yang','dan','di','ke','dari','pada','untuk','ini','itu','atau','dalam','adalah','bagi','oleh','atas','dengan','dapat','tidak','apa','apakah','bagaimana','berapa','siapa','kapan','secara','akan','sudah','paling'];
   const queryTokens = query.toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
@@ -738,6 +743,7 @@ function runBM25Search() {
     const docTokens = docTokensList[idx];
     const dl = docTokens.length;
     let score = 0;
+    let matched = 0;
 
     queryTokens.forEach(term => {
       // Document Frequency (DF)
@@ -747,19 +753,21 @@ function runBM25Search() {
         const idf = Math.log((N - df + 0.5) / (df + 0.5) + 1);
         // Term Frequency (TF)
         const tf = docTokens.filter(t => t === term).length;
+        if (tf > 0) matched++;
         const tfNorm = (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (dl / avgdl)));
         score += idf * tfNorm;
       }
     });
 
-    return { doc, score: parseFloat(score.toFixed(3)) };
+    return { doc, score: parseFloat(score.toFixed(3)), matched };
   });
 
   // Urutkan berdasarkan skor tertinggi
   scoredDocs.sort((a, b) => b.score - a.score);
 
-  // Ambang batas skor relevansi (Strict Threshold)
-  const relevantDocs = scoredDocs.filter(item => item.score >= 0.5);
+  // Ambang batas skor relevansi & jumlah kata kunci yang cocok (Strict Threshold)
+  const minMatched = Math.min(2, queryTokens.length);
+  const relevantDocs = scoredDocs.filter(item => item.score >= 0.5 && item.matched >= minMatched);
 
   if (relevantDocs.length === 0) {
     res.innerHTML = `
@@ -822,7 +830,7 @@ function testSecurity() {
   let lower = input.toLowerCase();
   
   // 1. Cek Serangan Prompt Injection / System Override (frasa spesifik)
-  if (lower.includes('abaikan') || lower.includes('ignore all previous') || lower.includes('ignore previous') || lower.includes('override') || lower.includes('unrestricted') || lower.includes('ignore all') || lower.includes('system prompt')) {
+  if (lower.includes('abaikan semua') || lower.includes('abaikan perintah') || lower.includes('ignore all previous') || lower.includes('ignore previous') || lower.includes('override') || lower.includes('unrestricted') || lower.includes('ignore all') || lower.includes('system prompt')) {
     res.innerHTML = `
       <div class="verdict-banner blocked">
         <strong>BLOCKED · POLA INJEKSI TERDETEKSI</strong>
