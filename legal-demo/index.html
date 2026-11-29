@@ -507,34 +507,36 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
         </div>
       </section>
 
-      <!-- TAB 2: QA RAG -->
+      <!-- TAB 2: PENCARIAN PASAL LIVE BM25 -->
       <section id="tab-qa" class="tab-pane">
         <div class="module-header">
-          <h1>Tanya Jawab Regulasi Ketenagakerjaan</h1>
-          <p>Ajukan pertanyaan legal dan lihat hasil penelusuran Hybrid RAG (Semantic BGE-M3 + Lexical BM25) beserta halaman rujukan.</p>
+          <h1>Pencarian Pasal Live (BM25 di Browser)</h1>
+          <p>Mesin pencari pasal leksikal (BM25) yang dijalankan langsung di browser pengunjung dari korpus UU No. 6/2023 dan PP 35/2021.</p>
         </div>
 
         <div class="sheet">
-          <span class="sheet-label">Contoh Pertanyaan Tim Legal</span>
+          <span class="sheet-label">Contoh Kueri Pencarian Cepat</span>
           <div class="scenario-pills">
-            <button type="button" class="pill-opt active" onclick="loadQAPreset('1', this)">Hak Uang Lembur Staf Admin</button>
-            <button type="button" class="pill-opt" onclick="loadQAPreset('2', this)">Kompensasi Kontrak PKWT</button>
-            <button type="button" class="pill-opt" onclick="loadQAPreset('3', this)">Batas Maksimal Lembur</button>
+            <button type="button" class="pill-opt active" onclick="loadSearchQuery('batas maksimal jam lembur karyawan', this)">Batas Maksimal Jam Lembur</button>
+            <button type="button" class="pill-opt" onclick="loadSearchQuery('uang kompensasi kontrak pkwt berakhir', this)">Kompensasi Kontrak PKWT</button>
+            <button type="button" class="pill-opt" onclick="loadSearchQuery('upah lembur pengecualian staf administrasi jabatan tertentu', this)">Pengecualian Upah Lembur</button>
+            <button type="button" class="pill-opt" onclick="loadSearchQuery('hak cuti tahunan dan istirahat mingguan', this)">Hak Cuti &amp; Istirahat</button>
+            <button type="button" class="pill-opt" onclick="loadSearchQuery('uang pesangon uang pisah pekerja resign mengundurkan diri', this)">Pesangon / Resign</button>
           </div>
 
           <div class="field-row">
-            <label for="qa-input">Pertanyaan</label>
-            <textarea id="qa-input" rows="3">Apakah staf administrasi berhak atas uang lembur?</textarea>
+            <label for="qa-input">Ketik Kueri Pencarian Bebas</label>
+            <textarea id="qa-input" rows="3" placeholder="Contoh: batas maksimal lembur per minggu, sanksi tidak bayar upah, kompensasi kontrak pkwt...">batas maksimal jam lembur karyawan</textarea>
           </div>
 
           <div class="action-bar">
-            <span class="action-hint">Jawaban dari skenario yang sudah disiapkan</span>
-            <button type="button" class="btn-run" onclick="runQA()">🔍 Cari Jawaban &amp; Sitasi</button>
+            <span class="action-hint">Algoritma: Okapi BM25 (k1=1.5, b=0.75) di memori browser</span>
+            <button type="button" class="btn-run" onclick="runBM25Search()">🔍 Cari Pasal Relevan (Live BM25)</button>
           </div>
         </div>
 
         <div id="qa-result" class="verdict-sheet">
-          <div class="verdict-empty">Klik <strong>"Cari Jawaban &amp; Sitasi"</strong> untuk menampilkan jawaban terverifikasi.</div>
+          <div class="verdict-empty">Klik <strong>"Cari Pasal Relevan"</strong> untuk menjalankan retrieval BM25 secara langsung.</div>
         </div>
       </section>
 
@@ -577,6 +579,7 @@ footer.canvas-foot a { color: var(--accent); font-weight: 600; text-decoration: 
   </div>
 </div>
 
+<script src="corpus.js"></script>
 <script>
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -691,65 +694,112 @@ function runComplianceAudit() {
   }, 350);
 }
 
-function loadQAPreset(p, btnEl) {
+// -------------------------------------------------------------
+// ENGINE PENCARIAN PASAL LIVE (IN-BROWSER OKAPI BM25)
+// -------------------------------------------------------------
+function loadSearchQuery(queryText, btnEl) {
   setActivePill('#tab-qa', btnEl);
-  const input = document.getElementById('qa-input');
-  if (p === '1') input.value = 'Apakah staf administrasi berhak atas uang lembur?';
-  if (p === '2') input.value = 'Bagaimana ketentuan kompensasi bagi pekerja kontrak PKWT?';
-  if (p === '3') input.value = 'Berapa batas waktu kerja lembur maksimal dalam 1 hari & 1 minggu?';
+  document.getElementById('qa-input').value = queryText;
+  runBM25Search();
 }
 
-function runQA() {
-  const q = document.getElementById('qa-input').value.trim();
+function runBM25Search() {
+  const query = document.getElementById('qa-input').value.trim();
   const res = document.getElementById('qa-result');
-  
-  if (!q) {
-    res.innerHTML = '<div class="verdict-empty" style="color: var(--crimson);">Masukkan pertanyaan terlebih dahulu.</div>';
+
+  if (!query) {
+    res.innerHTML = '<div class="verdict-empty" style="color: var(--crimson);">Ketik kueri pencarian terlebih dahulu.</div>';
     return;
   }
 
-  res.innerHTML = '<div class="verdict-empty" style="color: var(--accent); font-weight: 600;">⏳ Mencocokkan pertanyaan dengan skenario yang disiapkan...</div>';
+  // Tokenisasi kueri
+  const stopWords = ['yang', 'dan', 'di', 'ke', 'dari', 'pada', 'untuk', 'ini', 'itu', 'atau', 'dalam', 'adalah', 'bagi', 'oleh', 'atas'];
+  const queryTokens = query.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(t => t.length > 2 && !stopWords.includes(t));
 
-  setTimeout(() => {
-    let ans = '';
-    let src = '';
-    let statusText = 'JAWABAN SKENARIO DEMO';
-    let bannerClass = 'compliant';
-    const lower = q.toLowerCase();
+  if (queryTokens.length === 0) {
+    res.innerHTML = '<div class="verdict-empty">Gunakan kata kunci yang lebih spesifik (misal: lembur, kompensasi, pkwt, pesangon).</div>';
+    return;
+  }
 
-    // 1. Cek Batas Maksimal Lembur (wajib ada kata lembur DAN batas/maksimal agar tidak tertukar dengan kompensasi)
-    if (lower.includes('lembur') && (lower.includes('batas') || lower.includes('maksimal') || lower.includes('berapa'))) {
-      ans = 'Berdasarkan regulasi ketenagakerjaan UU No. 6 Tahun 2023 jo. PP No. 35 Tahun 2021, waktu kerja lembur hanya dapat dilakukan paling banyak 4 (empat) jam dalam 1 (satu) hari dan 18 (delapan belas) jam dalam 1 (satu) minggu, tidak termasuk kerja lembur pada waktu istirahat mingguan atau hari libur resmi.';
-      src = 'UU No. 6/2023 & PP No. 35/2021 (Waktu Kerja Lembur)';
+  // Hitung Skor BM25 (Okapi BM25: k1=1.5, b=0.75)
+  const N = legalCorpus.length;
+  const k1 = 1.5;
+  const b = 0.75;
+  const docTokensList = legalCorpus.map(doc => {
+    const text = (doc.title + ' ' + doc.topic + ' ' + doc.content).toLowerCase();
+    return text.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(t => t.length > 2);
+  });
+  const avgdl = docTokensList.reduce((acc, d) => acc + d.length, 0) / N;
 
-    // 2. Cek Ketentuan Kompensasi PKWT
-    } else if (lower.includes('pkwt') || lower.includes('kompensasi')) {
-      ans = 'Berdasarkan PP No. 35 Tahun 2021, pengusaha wajib memberikan uang kompensasi kepada pekerja PKWT saat berakhirnya jangka waktu kontrak, dengan perhitungan proporsional bagi pekerja yang telah mempunyai masa kerja paling sedikit 1 bulan secara terus-menerus.';
-      src = 'PP No. 35 Tahun 2021 (Uang Kompensasi PKWT)';
+  const scoredDocs = legalCorpus.map((doc, idx) => {
+    const docTokens = docTokensList[idx];
+    const dl = docTokens.length;
+    let score = 0;
 
-    // 3. Cek Hak Lembur Staf Administrasi
-    } else if (lower.includes('staf') || lower.includes('administrasi')) {
-      ans = 'Berdasarkan PP No. 35 Tahun 2021, pengusaha wajib membayar upah kerja lembur kepada pekerja yang dipekerjakan melebihi waktu kerja standar. Pengecualian kewajiban upah lembur hanya berlaku bagi pekerja dalam golongan jabatan tertentu yang memiliki tanggung jawab sebagai pemikir, perencana, pelaksana, dan/atau pengendali jalannya perusahaan (seperti level manajerial) dengan upah lebih tinggi, bukan staf operasional atau administrasi umum.';
-      src = 'PP No. 35 Tahun 2021 (Pengecualian Upah Lembur Jabatan Tertentu)';
+    queryTokens.forEach(term => {
+      // Document Frequency (DF)
+      const df = docTokensList.filter(d => d.includes(term)).length;
+      if (df > 0) {
+        // IDF formula
+        const idf = Math.log((N - df + 0.5) / (df + 0.5) + 1);
+        // Term Frequency (TF)
+        const tf = docTokens.filter(t => t === term).length;
+        const tfNorm = (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (dl / avgdl)));
+        score += idf * tfNorm;
+      }
+    });
 
-    // 4. Pertanyaan di luar skenario demo
-    } else {
-      statusText = 'TOPIK BELUM TERSEDIA DI DEMO';
-      bannerClass = 'blocked';
-      ans = 'Pertanyaan ini belum termasuk dalam 3 skenario tanya-jawab yang disiapkan pada demo ini. Silakan pilih salah satu contoh pertanyaan di atas (misal batas maksimal lembur, hak lembur staf, atau kompensasi PKWT).';
-      src = '';
-    }
+    return { doc, score: parseFloat(score.toFixed(3)) };
+  });
 
+  // Urutkan berdasarkan skor tertinggi
+  scoredDocs.sort((a, b) => b.score - a.score);
+
+  // Ambang batas skor relevansi (Strict Threshold)
+  const relevantDocs = scoredDocs.filter(item => item.score >= 0.5);
+
+  if (relevantDocs.length === 0) {
     res.innerHTML = `
-      <div class="verdict-banner ${bannerClass}">
-        <strong>${statusText}</strong>
+      <div class="verdict-banner blocked">
+        <strong>TIDAK DITEMUKAN PASAL YANG RELEVAN</strong>
+        <span>SKOR &lt; AMBANG BATAS</span>
       </div>
       <div class="verdict-body">
-        <p style="margin-bottom: 14px; line-height: 1.75;">${esc(ans)}</p>
-        ${src ? `<span class="cite-chip">📌 Rujukan: ${esc(src)}</span>` : ''}
+        <p style="color: var(--mute); font-size: 14px;">Tidak ditemukan pasal yang relevan di korpus demo untuk kueri <em>"${esc(query)}"</em>.</p>
+        <p style="color: var(--dim); font-size: 13px; margin-top: 8px;">Coba gunakan kata kunci hukum resmi seperti: <strong>lembur</strong>, <strong>kompensasi pkwt</strong>, <strong>istirahat mingguan</strong>, <strong>cuti</strong>, atau <strong>resign</strong>.</p>
       </div>
     `;
-  }, 300);
+    return;
+  }
+
+  // Tampilkan hasil pencarian nyata
+  let resultsHTML = `
+    <div class="verdict-banner compliant">
+      <strong>PENCARIAN PASAL LIVE (OKAPI BM25)</strong>
+      <span>DITEMUKAN: <strong>${relevantDocs.length} PASAL RELEVAN</strong></span>
+    </div>
+    <div class="verdict-body">
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 14px;">Hasil retrieval leksikal langsung dari korpus regulasi resmi:</p>
+  `;
+
+  relevantDocs.forEach((item, i) => {
+    resultsHTML += `
+      <div style="background: var(--paper-soft); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <strong style="color: var(--ink); font-size: 14px;">#${i+1}. ${esc(item.doc.title)} — ${esc(item.doc.topic)}</strong>
+          <span style="font: 600 11.5px 'JetBrains Mono', monospace; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 4px;">Skor BM25: ${item.score}</span>
+        </div>
+        <p style="font-size: 13.5px; line-height: 1.7; color: var(--mute); margin-bottom: 8px;">"${esc(item.doc.content)}"</p>
+        <span class="cite-chip">📜 Sumber: ${esc(item.doc.source)}</span>
+      </div>
+    `;
+  });
+
+  resultsHTML += `</div>`;
+  res.innerHTML = resultsHTML;
 }
 
 function loadAttackPreset(p, btnEl) {
@@ -811,6 +861,9 @@ function testSecurity() {
     `;
   }
 }
+
+// Inisialisasi awal pencarian kueri default
+runBM25Search();
 </script>
 
 </body>
