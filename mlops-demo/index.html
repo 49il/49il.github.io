@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLOps &amp; Experiment Tracking Dashboard Demo (MLflow + DagsHub)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f19;
+  --panel: #131b2e;
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --primary: #38bdf8;
+  --primary-hover: #0284c7;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --code-font: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(19, 27, 46, 0.8);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.brand span { color: var(--primary); }
+.badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--primary);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-weight: 600;
+}
+
+.nav-back {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.2s;
+}
+.nav-back:hover { color: var(--primary); }
+
+.container {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  flex: 1;
+  width: 100%;
+}
+
+.intro { margin-bottom: 2rem; }
+.intro h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.intro p { color: var(--text-muted); font-size: 1rem; }
+
+/* Grid stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+@media (max-width: 768px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+}
+.stat-card .val { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
+.stat-card .lbl { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-top: 0.2rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 768px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+
+button.btn-primary {
+  background: var(--primary);
+  color: #0b0f19;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+  margin-bottom: 1rem;
+}
+button.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+
+.terminal {
+  background: #080c14;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: var(--code-font);
+  font-size: 0.8rem;
+  color: #38bdf8;
+  height: 250px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+/* Artifact Preview */
+.artifact-box {
+  background: #080c14;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+}
+.artifact-box img {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--panel-border);
+  margin-bottom: 0.75rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+th, td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+th { color: var(--text-muted); font-weight: 600; background: #0f1524; }
+td { color: #cbd5e1; }
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  border-top: 1px solid var(--panel-border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    📊 <span>MLflow</span> Tracking Explorer
+    <span class="badge">Remote: dagshub.com/49il/heart-mlflow</span>
+  </div>
+  <a href="../index.html" class="nav-back">← Kembali ke Portofolio</a>
+</header>
+
+<div class="container">
+  <div class="intro">
+    <h1>Automated MLOps Pipeline &amp; Remote Tracking</h1>
+    <p>Simulasi eksekusi pipeline machine learning terintegrasi MLflow dengan GridSearchCV hyperparameter tuning, logging metrik ke DagsHub, dan registrasi artefak model.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="val" id="acc-val">83.6%</div>
+      <div class="lbl">Best Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="f1-val">0.84</div>
+      <div class="lbl">F1-Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">3-Fold</div>
+      <div class="lbl">GridSearchCV CV</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">RandomForest</div>
+      <div class="lbl">Target Classifier</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Kontrol Eksekusi MLOps Run</h2>
+      <button class="btn-primary" onclick="runMLOps()">⚡ Trigger New MLflow Run &amp; Sync to DagsHub</button>
+      <label>MLflow Experiment Logs:</label>
+      <div id="mlflow-log" class="terminal">
+        $ python modelling_advance.py<br>
+        [INIT] Menunggu trigger pipeline... Klik tombol di atas untuk menjalankan hyperparameter tuning dan remote logging.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Artefak Registrasi Model (Artifact Registry)</h2>
+      <div class="artifact-box">
+        <img src="../images/mlflow.png" alt="Confusion Matrix MLflow Artifact" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/49il/49il.github.io/main/images/mlflow.png';">
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Artefak: <code>confusion_matrix.png</code> &amp; <code>classification_report.txt</code> tercatat di MLflow Run.</p>
+        <p style="margin-top: 0.5rem;"><a href="https://dagshub.com/49il/heart-mlflow" target="_blank" style="color: var(--primary); font-size: 0.85rem; font-weight: 700; text-decoration: none;">🔗 Buka Repositori DagsHub Langsung →</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Dibuat oleh <strong>Agil Said Ramadon</strong> · D4 Teknik Informatika · DagsHub: <a href="https://dagshub.com/49il/heart-mlflow" target="_blank" style="color: var(--primary);">49il/heart-mlflow</a>
+</footer>
+
+<script>
+function runMLOps() {
+  const term = document.getElementById('mlflow-log');
+  term.innerHTML = '<span style="color: #94a3b8;">[0.00s] Menginisialisasi DagsHub remote tracking (repo: 49il/heart-mlflow)...</span><br>';
+
+  setTimeout(() => {
+    term.innerHTML += '<span style="color: #38bdf8;">[0.18s] [DATA] Memuat heart_preprocessing.csv (303 sampel, 13 fitur)...</span><br>';
+    term.innerHTML += '<span style="color: #c084fc;">[0.35s] [TUNING] Memulai GridSearchCV (n_estimators=[50,100], max_depth=[3,5,10])...</span><br>';
+  }, 400);
+
+  setTimeout(() => {
+    term.innerHTML += '<span style="color: #f59e0b;">[0.72s] [EVAL] 3-Fold Cross-Validation selesai. Best Params: {max_depth: 3, n_estimators: 100}</span><br>';
+    term.innerHTML += '<span style="color: #22c55e;">[0.91s] [MLFLOW] mlflow.log_metric("accuracy", 0.8361)</span><br>';
+    term.innerHTML += '<span style="color: #22c55e;">[1.05s] [MLFLOW] mlflow.log_metric("f1_score", 0.8412)</span><br>';
+  }, 900);
+
+  setTimeout(() => {
+    term.innerHTML += '<span style="color: #4ade80;">[1.30s] [ARTIFACT] Menyimpan confusion_matrix.png dan classification_report.txt ... SUKSES</span><br>';
+    term.innerHTML += '<span style="color: #38bdf8;">[1.50s] [REGISTRY] Model RandomForest terdaftar di Remote Model Registry. Status: READY</span><br>';
+    term.scrollTop = term.scrollHeight;
+  }, 1400);
+}
+</script>
+
+</body>
+</html>
