@@ -201,6 +201,11 @@ footer {
   <a href="../index.html" class="nav-back">← Kembali ke Portofolio</a>
 </header>
 
+<div style="background:#1E293B;color:#94A3B8;border-bottom:1px solid #334155;padding:10px 24px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;">
+  <span>ℹ️</span>
+  <span><strong>Mode Showcase MLOps:</strong> Web demo ini menyimulasikan trigger pipeline MLflow &amp; sinkronisasi artefak secara client-side. Seluruh riwayat runs dan model tersimpan nyata di DagsHub Cloud.</span>
+</div>
+
 <div class="container">
   <div class="intro">
     <h1>Automated MLOps Pipeline &amp; Remote Tracking</h1>
@@ -230,9 +235,9 @@ footer {
     <div class="card">
       <h2>Kontrol Eksekusi MLOps Run</h2>
       <button class="btn-primary" onclick="runMLOps()">⚡ Trigger New MLflow Run &amp; Sync to DagsHub</button>
-      <label>MLflow Experiment Logs:</label>
+      <label style="font-size:0.85rem;color:var(--text-muted);display:block;margin-bottom:6px;">MLflow Experiment Logs:</label>
       <div id="mlflow-log" class="terminal">
-        $ python modelling_advance.py<br>
+        $ python modelling_tuning.py<br>
         [INIT] Menunggu trigger pipeline... Klik tombol di atas untuk menjalankan hyperparameter tuning dan remote logging.
       </div>
     </div>
@@ -240,9 +245,14 @@ footer {
     <div class="card">
       <h2>Artefak Registrasi Model (Artifact Registry)</h2>
       <div class="artifact-box">
-        <img src="../images/mlflow.png" alt="Confusion Matrix MLflow Artifact" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/49il/49il.github.io/main/images/mlflow.png';">
-        <p style="font-size: 0.8rem; color: var(--text-muted);">Artefak: <code>confusion_matrix.png</code> &amp; <code>classification_report.txt</code> tercatat di MLflow Run.</p>
-        <p style="margin-top: 0.5rem;"><a href="https://dagshub.com/49il/heart-mlflow" target="_blank" style="color: var(--primary); font-size: 0.85rem; font-weight: 700; text-decoration: none;">🔗 Buka Repositori DagsHub Langsung →</a></p>
+        <img id="artifact-preview" src="../images/ml_confusion_matrix.png" alt="Confusion Matrix MLflow Artifact" onerror="this.onerror=null;this.src='../images/mlflow.png';">
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:10px;">
+          <button type="button" style="background:#1e293b;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:11px;padding:4px 10px;border-radius:4px;cursor:pointer;" onclick="document.getElementById('artifact-preview').src='../images/ml_confusion_matrix.png'">Confusion Matrix</button>
+          <button type="button" style="background:#1e293b;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:11px;padding:4px 10px;border-radius:4px;cursor:pointer;" onclick="document.getElementById('artifact-preview').src='../images/ml_roc_curve.png'">ROC Curve</button>
+          <button type="button" style="background:#1e293b;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:11px;padding:4px 10px;border-radius:4px;cursor:pointer;" onclick="document.getElementById('artifact-preview').src='../images/ml_colab.png'">Colab Execution</button>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Artefak riil tersimpan: <code>model.pkl</code>, <code>confusion_matrix.png</code>, dan <code>classification_report.txt</code> di MLflow Run.</p>
+        <p style="margin-top: 0.6rem;"><a href="https://dagshub.com/49il/heart-mlflow" target="_blank" style="color: var(--primary); font-size: 0.85rem; font-weight: 700; text-decoration: none;">🔗 Buka Repositori DagsHub Langsung →</a></p>
       </div>
     </div>
   </div>
